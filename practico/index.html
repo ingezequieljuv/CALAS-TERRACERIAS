@@ -694,7 +694,9 @@ async function ghSync(){
     // subir fotos que solo están en este dispositivo
     for(const id in out){for(const p of [...(out[id].fotos||[]),...(out[id].mapa?[out[id].mapa]:[])]){if(p.d&&!p.r){
       const nm=id+'_'+Math.random().toString(36).slice(2,8)+'.jpg';ghUi('🔄 Subiendo fotos…');
-      await ghPutRaw(GHR.dir+nm,p.d.split(',')[1],'Foto cala '+(out[id].cad||''));p.r=RAWG+GHR.dir+nm;delete p.d}}}
+      await ghPutRaw(GHR.dir+nm,p.d.split(',')[1],'Foto cala '+(out[id].cad||''));const dd=p.d;p.r=RAWG+GHR.dir+nm;delete p.d;
+      // anotarla ya en el registro local, para no volver a subirla si se corta la señal
+      const L=regs[id];if(L){for(const q of [...(L.fotos||[]),...(L.mapa?[L.mapa]:[])])if(q.d===dd){q.r=p.r;delete q.d}await saveRegs()}}}}
     for(const id in out){const b=Rm.regs[id];if(!b||JSON.stringify(b)!==JSON.stringify(out[id]))changed=true}
     for(const id in Rm.regs)if(!out[id])changed=true;
     for(const k in tb)if(!Rm.borr[k])changed=true;
